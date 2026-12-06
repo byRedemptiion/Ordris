@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordris — Suggestion ou problème</title>
+<meta name="description" content="Envoyer une suggestion ou signaler un problème à l'auteur d'Ordris (WoW Forever).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1d1510; --panel: #2b2019; --panel-2: #342720; --well: #17110d;
+    --gold: #e8c766; --gold-dim: #b8963f; --cream: #e9dcc0; --muted: #a8977a;
+    --red: #b8332e; --red-2: #8f2420; --line: #5a4530; --ok: #78c96b; --bug: #e2725b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(ellipse at top, #2a1d14 0%, var(--bg) 60%);
+    color: var(--cream); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; padding: 32px 16px;
+  }
+  .card {
+    width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--gold-dim);
+    box-shadow: 0 10px 40px rgba(0,0,0,.45); border-radius: 4px; overflow: hidden;
+  }
+  header { background: linear-gradient(#3b2b21, #2b2019); border-bottom: 1px solid var(--line); padding: 18px 24px 14px; }
+  h1 { font-family: Marcellus, Georgia, serif; font-weight: 400; color: var(--gold); margin: 0; font-size: 26px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .lang { float: right; margin-top: 6px; }
+  .lang button { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; padding: 2px 4px; }
+  .lang button.on { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+  main { padding: 20px 24px 24px; }
+  .intro { color: var(--muted); margin: 0 0 18px; }
+  label.f { display: block; font-family: Marcellus, Georgia, serif; color: var(--gold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin: 16px 0 6px; }
+  .pills { display: flex; gap: 8px; }
+  .pill {
+    flex: 0 0 auto; background: var(--panel-2); color: var(--gold); border: 1px solid var(--line);
+    padding: 7px 16px; cursor: pointer; font: 600 13px/1 system-ui, sans-serif; border-radius: 2px;
+  }
+  .pill[aria-pressed="true"] { background: linear-gradient(var(--red), var(--red-2)); border-color: var(--gold-dim); }
+  textarea, input[type=text] {
+    width: 100%; background: var(--well); color: var(--cream); border: 1px solid var(--line);
+    padding: 10px 12px; font: inherit; border-radius: 2px; resize: vertical;
+  }
+  textarea:focus, input:focus { outline: 1px solid var(--gold-dim); }
+  #m { min-height: 140px; }
+  #i { min-height: 110px; font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--muted); }
+  .count { text-align: right; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .send {
+    background: linear-gradient(var(--red), var(--red-2)); color: var(--gold); border: 1px solid var(--gold-dim);
+    padding: 11px 26px; font-family: Marcellus, Georgia, serif; font-size: 16px; letter-spacing: 1px; cursor: pointer; border-radius: 2px;
+  }
+  .send:disabled { opacity: .45; cursor: default; }
+  .note { color: var(--muted); font-size: 12px; }
+  .done { text-align: center; padding: 30px 10px 10px; }
+  .done h2 { font-family: Marcellus, Georgia, serif; color: var(--gold); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
+  .done p { color: var(--cream); margin: 0 0 6px; }
+  .warn { background: #3a2318; border: 1px solid var(--red-2); padding: 10px 12px; color: var(--cream); font-size: 13px; margin-bottom: 14px; }
+  footer { border-top: 1px solid var(--line); padding: 10px 24px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+  footer a { color: var(--gold-dim); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <div class="lang"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+    <h1>Ordris</h1>
+    <div class="sub" data-t="sub"></div>
+  </header>
+  <main>
+    <div id="formView">
+      <div class="warn" id="notReady" hidden data-t="notReady"></div>
+      <p class="intro" data-t="intro"></p>
+      <label class="f" data-t="type"></label>
+      <div class="pills">
+        <button type="button" class="pill" id="tIdea" data-t="idea"></button>
+        <button type="button" class="pill" id="tBug" data-t="bug"></button>
+      </div>
+      <label class="f" for="m" data-t="message"></label>
+      <textarea id="m" maxlength="1000"></textarea>
+      <div class="count"><span id="n">0</span> / 1000</div>
+      <label class="f" for="c" data-t="character"></label>
+      <input type="text" id="c" maxlength="80">
+      <details id="infoBox">
+        <summary data-t="infoTitle"></summary>
+        <textarea id="i" maxlength="1500"></textarea>
+      </details>
+      <div class="actions">
+        <button class="send" id="send" data-t="send"></button>
+        <span class="note" data-t="noAccount"></span>
+      </div>
+    </div>
+    <div id="doneView" class="done" hidden>
+      <h2 data-t="thanks"></h2>
+      <p data-t="thanksText"></p>
+      <p class="note" data-t="closeTab"></p>
+    </div>
+  </main>
+  <footer><span>Ordris · byRedemptiion</span><span data-t="wow"></span></footer>
+</div>
+<script>
+// ---------------------------------------------------------------------------
+//  Formulaire Google qui reçoit les avis (réponses dans Google Sheets).
+//  À remplir avec le lien prérempli du formulaire : …/d/e/<ID>/viewform?…&entry.N=…
+// ---------------------------------------------------------------------------
+const FORM = {
+  action: "",          // https://docs.google.com/forms/d/e/<ID>/formResponse
+  type: "",            // entry.NNN  (Type)
+  message: "",         // entry.NNN  (Message)
+  character: "",       // entry.NNN  (Personnage)
+  info: ""             // entry.NNN  (Infos techniques)
+};
+
+const TEXT = {
+  fr: {
+    sub: "Suggestion ou problème", intro: "Une idée, un bug, une remarque ? Elle arrive directement à l'auteur d'Ordris. Les champs remplis depuis le jeu peuvent être modifiés.",
+    type: "Type", idea: "Suggestion", bug: "Problème", message: "Message", character: "Personnage (facultatif)",
+    infoTitle: "Infos techniques jointes (version, classe, zone…)", send: "ENVOYER", noAccount: "Aucun compte nécessaire.",
+    thanks: "Merci !", thanksText: "Ton message est bien parti. L'auteur le lira dès que possible.", closeTab: "Tu peux fermer cet onglet et retourner en jeu.",
+    notReady: "Le formulaire n'est pas encore branché. Réessaie un peu plus tard.", wow: "World of Warcraft Forever",
+    empty: "Écris un message avant d'envoyer."
+  },
+  en: {
+    sub: "Suggestion or problem", intro: "An idea, a bug, a remark? It goes straight to the Ordris author. Fields filled in from the game can be edited.",
+    type: "Type", idea: "Suggestion", bug: "Problem", message: "Message", character: "Character (optional)",
+    infoTitle: "Technical info attached (version, class, zone…)", send: "SEND", noAccount: "No account needed.",
+    thanks: "Thank you!", thanksText: "Your message is on its way. The author will read it as soon as possible.", closeTab: "You can close this tab and go back to the game.",
+    notReady: "The form is not connected yet. Please try again a bit later.", wow: "World of Warcraft Forever",
+    empty: "Write a message before sending."
+  }
+};
+
+const q = new URLSearchParams(location.search);
+let lang = (q.get("l") || navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+let kind = q.get("t") === "bug" ? "bug" : "idea";
+const $ = (id) => document.getElementById(id);
+const m = $("m"), c = $("c"), info = $("i"), send = $("send");
+
+m.value = q.get("m") || "";
+c.value = q.get("c") || "";
+info.value = q.get("i") || "";
+if (!info.value) $("infoBox").hidden = true;
+
+function paint() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = TEXT[lang][el.dataset.t]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  $("tIdea").setAttribute("aria-pressed", kind === "idea");
+  $("tBug").setAttribute("aria-pressed", kind === "bug");
+  $("n").textContent = m.value.length;
+  const ready = FORM.action && FORM.type && FORM.message;
+  $("notReady").hidden = !!ready;
+  send.disabled = !ready || !m.value.trim();
+  send.title = m.value.trim() ? "" : TEXT[lang].empty;
+}
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; paint(); }));
+$("tIdea").addEventListener("click", () => { kind = "idea"; paint(); });
+$("tBug").addEventListener("click", () => { kind = "bug"; paint(); });
+m.addEventListener("input", paint);
+
+send.addEventListener("click", async () => {
+  if (send.disabled) return;
+  send.disabled = true;
+  const body = new URLSearchParams();
+  body.append(FORM.type, kind === "bug" ? "Problème" : "Suggestion");
+  body.append(FORM.message, m.value.trim());
+  if (FORM.character) body.append(FORM.character, c.value.trim());
+  if (FORM.info) body.append(FORM.info, info.value.trim());
+  try {
+    // Google Forms n'autorise pas la lecture de la réponse (no-cors) : on
+    // considère l'envoi fait dès que la requête est partie.
+    await fetch(FORM.action, { method: "POST", mode: "no-cors", body });
+    $("formView").hidden = true;
+    $("doneView").hidden = false;
+  } catch (e) {
+    send.disabled = false;
+    alert(lang === "fr" ? "L'envoi a échoué. Vérifie ta connexion et réessaie." : "Sending failed. Check your connection and try again.");
+  }
+});
+paint();
+</script>
+</body>
+</html>
